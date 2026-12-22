@@ -2,7 +2,7 @@
 
 Check a mobile layout after a release, build a short hiring feed or compare domains using open data. These examples come from Mr Script, the developer of the three paid Apify Actors. Preview requests and estimated charges locally for free.
 
-**Start in your browser.** Download this repository and open [index.html](index.html). Pick an example, change the settings, then copy the JSON into the matching Actor. Previewing requires no account, token or network access. The examples below also work with Python 3.9+ and its standard library.
+**Start in your browser.** [Download the examples ZIP](https://github.com/periman2/apify-workflows/archive/refs/heads/main.zip), extract it and open `index.html`. Pick an example, change the settings, then copy the JSON into the matching Actor. Previewing requires no account, token or network access. The examples below also work with Python 3.9+ and its standard library.
 
 | Task | Local input | Event charges for the example | Related example on Apify |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ The offline tests use simulated responses. See the [Apify API reference](https:/
 
 ## n8n template · mobile page change check
 
-[Download the workflow JSON](n8n/mobile-change.json) and use [Import from File](https://docs.n8n.io/workflows/export-import/) in n8n. The workflow is inactive and manual. It has no credentials, schedule or notification destination.
+[Download the workflow JSON](https://raw.githubusercontent.com/periman2/apify-workflows/main/n8n/mobile-change.json) and use [Import from File](https://docs.n8n.io/workflows/export-import/) in n8n. The workflow is inactive and manual. It has no credentials, schedule or notification destination.
 
 1. In **Capture mobile page**, choose a saved Header Auth credential with the name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Store the real value only in the credential manager.
 2. Replace the example URL in the request body with a public page you manage. Keep the viewport, URL and monitor name stable.
