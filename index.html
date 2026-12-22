@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual change monitoring, European jobs and domain research · Mr Script</title>
+<meta name="description" content="Build Apify inputs locally for mobile screenshot diffs, European job searches and open-data domain comparisons. Preview event costs before running.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f0;color:#192f31;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:28px 28px 60px}header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b{font-weight:680}header{font-weight:730}header span{font-size:13px;font-weight:550;color:#436564}header span:before{content:"";display:inline-block;width:8px;height:8px;background:#158262;border-radius:50%;margin-right:7px}
+h1{font:normal clamp(38px,6vw,67px)/1.02 Georgia,serif;letter-spacing:-.04em;margin:40px 0 12px}p{margin:9px 0 20px;max-width:64ch}a{color:inherit;text-underline-offset:4px}nav{justify-content:start;margin:28px 0 18px;gap:5px}
+button,.cta{cursor:pointer;font:600 14px/1.45 system-ui;color:inherit;background:transparent;border:1px solid #c1ccc4;border-radius:9px;padding:11px 15px;text-decoration:none}
+button[aria-pressed=true]{background:#183c3c;color:white;border-color:#183c3c}
+button:hover,a:hover{filter:brightness(.93);text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid #cd7624;outline-offset:3px}
+section{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d6ddd4;border-radius:18px;overflow:hidden;background:white}article,aside{min-width:0;padding:clamp(16px,3vw,32px)}
+aside{background:#123536;color:#f2f7f2}h2{font-size:23px;margin:0;line-height:1.2}
+label{display:block;font-weight:650;font-size:14px}input,select,textarea{display:block;margin:6px 0 15px;padding:10px 12px;width:100%;border:1px solid #bccac7;border-radius:8px;color:#183636;background:#fafbf8;font:inherit;resize:vertical}
+small,footer,aside p{font-size:14px}aside small{color:#c3dfda}pre{padding:18px 0;color:#c5f8ce;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:235px;margin:0}output{color:#f9d091;font-size:21px;font-weight:620}.cta{display:block;background:#f9d091;color:#123536;border:0;text-align:center;margin-top:18px;font-size:16px}
+#sample{background:#f5f4ec;border-radius:10px;padding:15px;margin-top:16px}#sample small{color:#546666}#sample div{padding:10px 0 0}#sample span{background:#fbd9bb;padding:4px 7px;border-radius:5px}#sample button{margin-top:13px;padding:6px 9px}#error{color:#ffc49c}footer{margin-top:20px}button:disabled{opacity:.55;cursor:default}
+@media(max-width:740px){section{grid-template-columns:1fr}main{padding:18px 14px}nav button{padding:9px;font-size:13px}pre{min-height:0}h1{margin-top:32px}}
+</style>
+<main>
+<header>Mr Script &nbsp; / &nbsp; Apify examples<span>Local preview · no account needed</span></header>
+<h1>What changed since yesterday?</h1>
+<p>Choose a workflow, adjust the input and see what a run could cost. Nothing you enter leaves this page.</p>
+<nav aria-label="Select a workflow"><button data-id="screenshots">Page changes</button><button data-id="jobs">European jobs</button><button data-id="domains">Domain ranks</button></nav>
+<section>
+<article><h2 id="title"></h2><p id="hint"></p><form id="fields"></form><div id="sample"></div></article>
+<aside><div class="bar"><b>Actor input · JSON</b><button id="copy">Copy JSON</button></div>
+<pre id="code"></pre><div role="alert" id="error"></div><small>Estimated event charges per run · USD</small><br><output id="cost"></output><p id="detail"></p>
+<a class="cta" id="store" target="_blank" rel="noopener noreferrer">Open Actor on Apify ↗</a>
+<p>Paste the JSON in Apify’s input editor and review pricing there. Only starting a run uses credits.</p>
+</aside></section>
+<footer><span>Illustrative results · This page makes no API requests.</span><a href="README.md">Python examples and setup</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pages={
+screenshots:['website-screenshot-monitor','Spot a layout change','Keep the URL, viewport and monitor name the same across runs. Your first capture creates a baseline.',
+'<label>Public page you control<input id="url" type="url" value="https://example.com/"></label><label>Capture<select id="type"><option value="mobile">Mobile · first screen</option><option value="desktop">Desktop · first screen</option><option value="full">Desktop · full page</option></select></label>',
+'<small>Illustrative comparison · pricing page</small><div>Starter plan &nbsp; <b id="price">$12 / month</b></div><button type="button" id="switch">Show next capture</button>'],
+jobs:['career-site-jobs-feed','Build a European hiring feed','Search employer career boards for either job title. Filter by country and cap the number of openings returned.',
+'<label>Job titles, separated by commas<input id="roles" value="data engineer, analytics engineer"></label><label>Countries<select id="regions"><option value="DE,NL">Germany and the Netherlands</option><option value="GR">Greece</option><option value="EUROPE">Europe</option></select></label><label>Maximum jobs per run<input id="limit" type="number" min="1" max="1000" value="10"></label>',
+'<small>Sample row · fictional role</small><div><b>Analytics Engineer</b> · Berlin<br>Hybrid · €65,000–80,000 / year</div><small>Salary fields may be empty when employers omit pay.</small>'],
+domains:['domain-authority-checker','Compare authority and popularity','Check link authority alongside Tranco rank. A high score and a low rank number are both positive signals. These are different measures.',
+'<label>Domains, one per line<textarea id="sites" rows="4">apify.com\npython.org\nwikipedia.org</textarea></label>',
+'<small>Illustrative comparison · invented data</small><div><b>Site A</b> &nbsp; Score 72 · Rank 84,500<br><b>Site B</b> &nbsp; Score 55 · Rank 3,400</div><small>A has higher link authority. B ranks higher for popularity. Neither value measures visits.</small>']
+};
+let id;
+const amt=n=>'$'+(n/1000).toFixed(3);
+function refresh(){
+ let config,cost,detail;
+ $('copy').textContent='Copy JSON';$('error').textContent='';$('copy').disabled=false;
+ try{
+ if(id==='screenshots'){
+ let url=new URL($('url').value.trim());
+ if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error();
+ const mode=$('type').value,full=mode==='full',fee=full?5:3;
+ config={urls:[url.href],viewport:mode==='mobile'?'mobile':'desktop',format:'png',fullPage:full,compareWithPrevious:true,monitorName:'mobile-release-check',minChangedPixels:100};
+ cost=amt(fee)+' first · '+amt(fee+1)+' repeat';detail='One successful capture. A comparison adds $0.001 when a previous capture exists.';
+ }else if(id==='jobs'){
+ const keywords=$('roles').value.split(',').map(r=>r.trim()).filter(Boolean),maxResults=Number($('limit').value);
+ if(!keywords.length||!Number.isInteger(maxResults)||maxResults<1||maxResults>1000)throw Error();
+ config={keywords,countries:$('regions').value.split(','),postedWithinDays:14,maxResults};cost='Up to '+amt(maxResults*3);detail='Each job returned costs $0.003. If the results are empty, widen the date range or try another title.';
+ }else{
+ const domains=[...new Set($('sites').value.toLowerCase().split(/\s+/).filter(Boolean))];
+ if(!domains.length||domains.some(x=>!/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/.test(x)))throw Error();
+ config={domains,includeRegistration:false};cost='Up to '+amt(domains.length);detail='Each domain with data costs $0.001. Duplicate domains count once. The authority score uses Common Crawl’s link graph.';
+ }
+ }catch(e){$('error').textContent=({screenshots:'Enter a full HTTP or HTTPS URL without credentials.',jobs:'Enter a job title and a whole number from 1 to 1,000.',domains:'Enter at least one plain domain, such as example.com.'})[id];$('code').textContent=$('detail').textContent=$('cost').textContent='';$('copy').disabled=true;return}
+ $('code').textContent=JSON.stringify(config,null,2);$('cost').textContent=cost;$('detail').textContent=detail;
+}
+function choose(next){
+ id=next;let [slug,title,hint,fields,sample]=pages[id];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+ $('title').textContent=title;$('hint').textContent=hint;$('fields').innerHTML=fields;$('sample').innerHTML=sample;
+ $('store').href='https://apify.com/mr_script/'+slug+'?utm_source=github&utm_medium=example&utm_campaign=actor_workflows';
+ if($('switch'))$('switch').onclick=()=>{let after=$('switch').textContent==='Show next capture';$('price').innerHTML=after?'<span>$15 / month</span>':'$12 / month';$('switch').textContent=after?'Show baseline':'Show next capture'};
+ refresh()
+}
+$('fields').onsubmit=e=>e.preventDefault();$('fields').oninput=refresh;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{const s=window.getSelection();s.selectAllChildren($('code'));$('copy').textContent='Press ⌘C or Ctrl+C'}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+choose(Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'screenshots')
+</script></html>

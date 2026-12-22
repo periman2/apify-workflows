@@ -1,0 +1,9 @@
+{
+  "urls": ["https://example.com/"],
+  "viewport": "mobile",
+  "format": "png",
+  "fullPage": false,
+  "compareWithPrevious": true,
+  "monitorName": "mobile-release-check",
+  "minChangedPixels": 100
+}

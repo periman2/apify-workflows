@@ -1,0 +1,82 @@
+{
+  "name": "Check a mobile page for visual changes with Apify",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f9f62232-e7f1-4ef8-a8f2-bd1db46d1429",
+      "name": "Check manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "af427f38-a4af-4213-af4b-838029df0c38",
+      "name": "Capture mobile page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/mr_script~website-screenshot-monitor/run-sync-get-dataset-items?maxTotalChargeUsd=0.05&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\"https://example.com/\"],\n  \"viewport\": \"mobile\",\n  \"format\": \"png\",\n  \"fullPage\": false,\n  \"compareWithPrevious\": true,\n  \"monitorName\": \"mobile-release-check\",\n  \"minChangedPixels\": 100\n}\n",
+        "options": {
+          "timeout": 315000
+        }
+      }
+    },
+    {
+      "id": "1b5b84b6-4627-442c-aac8-7365923c5d6f",
+      "name": "Identify visual changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        530,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json: row}, index) => {\n  const c = row.comparison;\n  let status = 'unknown';\n  if (row.error) status = 'error';\n  else if (c?.baseline === true) status = 'baseline';\n  else if (c?.baseline === false && typeof c.changed === 'boolean') status = c.changed ? 'changed' : 'unchanged';\n  return {json: {url: row.url, status, notify: status === 'changed', changedPixels: c?.diffPixels ?? null,\n    diffImage: c?.diffImageUrl ?? null, error: row.error ?? null}, pairedItem: {item: index}};\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Check manually": {
+      "main": [
+        [
+          {
+            "node": "Capture mobile page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture mobile page": {
+      "main": [
+        [
+          {
+            "node": "Identify visual changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

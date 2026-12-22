@@ -1,0 +1,4 @@
+__pycache__/
+*-output.json
+.env*
+.DS_Store

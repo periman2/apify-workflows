@@ -1,0 +1,4 @@
+{
+  "domains": ["apify.com", "python.org", "wikipedia.org"],
+  "includeRegistration": false
+}
